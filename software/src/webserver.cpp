@@ -17,11 +17,13 @@
 
 #define BASE_PATH "/dashboard/"
 #define DNS_PORT 53
+#define WIFI_SCAN_TIMEOUT_MS 30000UL
 
 static WebServer server(80);
 static DNSServer dns_server;
 static bool wifi_scan_running = false;
 static bool wifi_scan_transmission_power_increased = false;
+static uint32_t wifi_scan_started_ms = 0;
 
 static bool request_from_access_point() {
     return server.client().localIP() == WiFi.softAPIP();
@@ -213,6 +215,7 @@ static void handle_wifi_wifi_scan(JsonDocument& request) {
         int16_t scan_status = WiFi.scanNetworks(true);
         if (scan_status == WIFI_SCAN_RUNNING) {
             wifi_scan_running = true;
+            wifi_scan_started_ms = millis();
             server.send(202);
             return;
         }
@@ -226,6 +229,7 @@ static void handle_wifi_wifi_scan(JsonDocument& request) {
     if (n < 0) {
         WiFi.scanDelete();
         wifi_scan_running = false;
+        wifi_scan_started_ms = 0;
         restore_wifi_scan_transmission_power();
         server.send(500);
         return;
@@ -242,6 +246,7 @@ static void handle_wifi_wifi_scan(JsonDocument& request) {
 
     WiFi.scanDelete();
     wifi_scan_running = false;
+    wifi_scan_started_ms = 0;
     restore_wifi_scan_transmission_power();
 
     send_json(200, response);
@@ -438,7 +443,11 @@ void webserver_setup() {
 }
 
 void webserver_update() {
-    if (wifi_scan_running && WiFi.scanComplete() != WIFI_SCAN_RUNNING) {
+    if (wifi_scan_running && millis() - wifi_scan_started_ms >
+                                 WIFI_SCAN_TIMEOUT_MS) {
+        WiFi.scanDelete();
+        wifi_scan_running = false;
+        wifi_scan_started_ms = 0;
         restore_wifi_scan_transmission_power();
     }
 
