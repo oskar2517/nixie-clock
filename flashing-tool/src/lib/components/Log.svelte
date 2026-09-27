@@ -14,7 +14,7 @@
             messagesElement.scrollTop -
             messagesElement.clientHeight;
 
-        return distanceFromBottom <= 4;
+        return distanceFromBottom <= 50;
     }
 
     async function scrollToBottomIfNeeded(shouldScroll: boolean) {
