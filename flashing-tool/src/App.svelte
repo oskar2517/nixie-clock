@@ -64,6 +64,12 @@
     let wifiApPassword = $state("");
     let clockConfig: ClockConfig | undefined = $state(undefined);
 
+    let installButtonDisabled = $derived(
+        wifiApPassword !== "" &&
+            (wifiApPassword.length < 8 ||
+                !new RegExp(WIFI_AP_PASSWORD_REGEX).test(wifiApPassword)),
+    );
+
     async function applyMigrations() {
         if (
             clockConfig === undefined ||
@@ -223,7 +229,6 @@
             connection === undefined ||
             lfs === undefined ||
             littleFsData === undefined ||
-            wifiApPassword.length < 8 ||
             clockConfig === undefined
         )
             return;
@@ -285,7 +290,11 @@
 
             terminal.writeLine("Patching little-fs...");
             terminal.writeLine("Patching config...");
-            clockConfig.wifiApPassword = wifiApPassword;
+            if (wifiApPassword !== "") {
+                clockConfig.wifiApPassword = wifiApPassword;
+            } else {
+                delete clockConfig.wifiApPassword;
+            }
             terminal.writeLine("Migrating config...");
             await applyMigrations();
             await lfs.writeFile(
@@ -412,13 +421,12 @@
             maxLength={32}
             pattern={WIFI_AP_PASSWORD_REGEX}
             bind:value={wifiApPassword}
-            description="This is the password that will be required to connect to the clock's configuration WiFi network."
+            description="This is the password that will be required to connect to the clock's configuration WiFi network. Leave empty to use default password."
             type="password"
         ></TextInputSetting>
 
         <ButtonPrimary
-            disabled={wifiApPassword.length < 8 ||
-                !new RegExp(WIFI_AP_PASSWORD_REGEX).test(wifiApPassword)}
+            disabled={installButtonDisabled}
             name="Install Selected Release"
             onclick={installRelease}
         ></ButtonPrimary>

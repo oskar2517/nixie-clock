@@ -12,7 +12,7 @@ export interface EspConnection {
 }
 
 export interface ClockConfig {
-    wifiApPassword: string;
+    wifiApPassword?: string;
 }
 
 type DumpProgress = (packet: Uint8Array<ArrayBufferLike>, progress: number, totalSize: number) => void;

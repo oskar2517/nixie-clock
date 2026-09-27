@@ -28,7 +28,7 @@
         onchange,
     }: Props = $props();
 
-    const originalType = type;
+    const originalType = $state((() => type)());
 
     function revealPassword() {
         if (originalType !== "password") return;
