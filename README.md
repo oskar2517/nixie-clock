@@ -32,3 +32,7 @@ These are pictures of some clocks I built using Soviet IN-8-2 tubes.
         <td><img src="assets/20260819_192419906.JPG" alt="nixie-clock"></td>
     </tr>
 </table>
+
+## Attributions
+
+- The 5V-to-170V boost supply used in this project is largely based on [this design](https://github.com/tonyp7/170v-nixie-power-supply).
